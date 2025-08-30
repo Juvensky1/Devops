@@ -1,0 +1,14 @@
+---
+- name: Deploy and scale Flask application in kubernetes
+  hosts: client-vm
+  become: true
+  tasks:
+    - name: Create flask kubernetes deployment
+      shell: kubectl create deployment flask --image=flask-container
+
+    - name: Expose deployment on port 5000
+      shell: kubectl expose deployment flask --type=NodePort --port=5000
+
+    - name: Scale deployment to 10 replicas
+      shell: kubectl scale deployment flask --replicas=10 flask
+

@@ -1,0 +1,88 @@
+---
+- name: Configure container tools on client-vm
+  hosts: client-vm
+  become: true
+  tasks:
+    - name: Update and upgrade system
+      apt:
+        update_cache: yes
+        upgrade: dist
+
+    - name: Install containerd
+      apt:
+        name: containerd
+        state: present
+
+    - name: Install Docker
+      apt:
+        name: docker.io
+        state: present
+
+    - name: Ensure directories exist
+      file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: '0755'
+
+    - name: Update package index
+      shell: apt-get update
+
+    - name: Install packages
+      shell: apt-get install -y apt-transport-https ca-certificates curl gnupg
+
+#    - name: Add kubernetes repository to sources list
+#      apt_repository:
+#      repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb stable main"
+#        state: present
+
+#    - name: Add Kubernetes APT key
+#      get_url:
+#        url: https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key
+#        dest: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+#        mode: '0644'
+
+   # - name: Install Kubernetes Keys
+    #  shell: curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+    - name: Modify Kubernetes Keys Permissions
+      shell: chmod 644 /etc/apt/keyrings/kubernetes-apt-keyring.gpg # allow unprivileged APT programs to read this keyring
+
+    - name: Add Apt Repository for Kubernetes
+      shell: echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.31/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
+
+    - name: Modify Apt Sources Permissions
+      shell: chmod 644 /etc/apt/sources.list.d/kubernetes.list   # helps tools such as command-not-found to work correctly
+
+    - name: Update package index
+      shell: apt-get update
+
+    - name: Install Kubectl
+      shell: apt-get install -y kubectl
+
+    - name: Install  Kubeadm
+      shell: apt-get install -y kubeadm
+
+    - name: Install Kubelet
+      shell: apt-get install -y kubelet
+      # - name: Make kubernetes packages available through apt
+    #  shell:
+     #   echo "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.30/deb//" | tee /etc/apt/sources.list.d/kubernetes.list
+      #  curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.30/deb/Release.key | gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+     # args:
+       # executable: /bin/bash
+
+   # - name: Update cache
+    #  apt:
+     #   update_cache: yes
+
+   # - name: Install kubeadm, kubelet, and kubectl
+    #  apt:
+     #   name:
+      #    - kubeadm
+       #   - kubelet
+        #  - kubectl
+       # state: present
+       # update_cache: yes
+
+    - name: Disable swap
+      shell: swapoff -a
